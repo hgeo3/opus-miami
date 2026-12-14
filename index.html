@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0f2e" />
+    <title>OPUS — Miami</title>
+    <meta name="claude:search" content="A 3D arcade driving game with four maps: sunset Miami freeway, New York river drive, Amalfi-style Italian cliff road and a Greek caldera road above the Aegean. Pick from ten cars including a V12 wedge supercar, weave through traffic with blue nitro flames, chase near-miss combos and a high score. Similar to endless traffic racers and cut-up driving games." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M6 46 32 12l26 34h-10L32 24 16 46z%22 fill=%22%23ff2fa8%22/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" />
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+    <script type="module" crossorigin src="./assets/index-CUfihauq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-kJdBYMp9.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud" class="hidden">
+      <div id="top-left">
+        <div class="district"><span class="bar"></span><span id="district-name">BRICKELL</span></div>
+        <div id="score">0</div>
+        <div class="best-row"><span class="label">BEST</span><span id="best">0</span></div>
+        <div id="combo">
+          <div class="combo-row"><span id="combo-mult">x2</span><span class="label">COMBO</span></div>
+          <div class="combo-track"><div id="combo-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="popups"></div>
+
+      <div id="race-hud" class="hidden">
+        <div class="race-pos"><span class="label">POS</span><span id="race-pos">6</span><span class="of">/<span id="race-of">6</span></span></div>
+        <div class="race-row"><span class="label">TIME</span><span id="race-time">0:00.00</span></div>
+        <div class="race-row rec-row"><span class="label">RECORD</span><span id="race-rec">—</span></div>
+        <div class="race-bar"><div id="race-fill"></div></div>
+      </div>
+      <div id="race-count" class="hidden">3</div>
+
+      <div id="top-right">
+        <button id="btn-cam" class="chip" title="Camera (C)">CAM: CHASE</button>
+        <button id="btn-quality" class="chip" title="Quality (Q)">HIGH</button>
+        <button id="btn-mute" class="chip" title="Mute (M)">SOUND ON</button>
+        <button id="btn-fs" class="chip" title="Fullscreen (F)">FULLSCREEN</button>
+        <span id="pad-chip" class="chip">CONTROLLER</span>
+      </div>
+
+      <div id="minimap">
+        <canvas id="minimap-canvas" width="120" height="200"></canvas>
+        <div class="map-foot"><span class="label">DIST</span><span id="distance">0.0 km</span></div>
+      </div>
+
+      <div id="speedo">
+        <svg id="speedo-svg" viewBox="0 0 220 220"></svg>
+        <div id="speed-readout">
+          <div id="speed-num">0</div>
+          <div class="unit">KM/H</div>
+        </div>
+        <div id="gear-box"><span class="label">GEAR</span><span id="gear">N</span></div>
+        <div id="nitro">
+          <span class="label">NITRO</span>
+          <div class="nitro-track"><div id="nitro-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="touch">
+        <div class="touch-left">
+          <button data-touch="left" class="tbtn">&#9664;</button>
+          <button data-touch="right" class="tbtn">&#9654;</button>
+        </div>
+        <div class="touch-right">
+          <button data-touch="nitro" class="tbtn nitro">N2O</button>
+          <button data-touch="brake" class="tbtn brake">BRAKE</button>
+          <button data-touch="gas" class="tbtn gas">GAS</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="flash"></div>
+
+    <div id="pause" class="overlay hidden">
+      <div class="panel">
+        <div class="wrecked paused-title">PAUSED</div>
+        <button id="btn-resume" class="cta">RESUME</button>
+        <div class="small">Press <b>OPTIONS</b>, <b>&#9675;</b> or <b>P</b> to resume</div>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <div class="title"><span class="opus">OPUS</span><span class="dash"></span><span class="city">MIAMI</span></div>
+        <div class="tag">CUT UP THROUGH SUNSET TRAFFIC</div>
+        <div class="map-pick">
+          <button id="map-prev" class="arrow" aria-label="Previous map">&#9664;</button>
+          <div class="map-title"><div class="label">MAP</div><div id="map-name">MIAMI</div><div id="map-count" class="label">1 / 4</div></div>
+          <button id="map-next" class="arrow" aria-label="Next map">&#9654;</button>
+        </div>
+        <div class="pick-row">
+        <div class="map-pick mode-pick">
+          <button id="mode-prev" class="arrow" aria-label="Previous mode">&#9664;</button>
+          <div class="map-title"><div class="label">MODE</div><div id="mode-name">CRUISE</div><div id="mode-desc" class="label">ENDLESS TRAFFIC · HIGH SCORE</div></div>
+          <button id="mode-next" class="arrow" aria-label="Next mode">&#9654;</button>
+        </div>
+        <div class="map-pick mode-pick diff-pick hidden" id="diff-pick">
+          <button id="diff-prev" class="arrow" aria-label="Easier">&#9664;</button>
+          <div class="map-title"><div class="label">DIFFICULTY</div><div id="diff-name">MEDIUM</div><div id="diff-desc" class="label">BEATABLE · SOME NITRO</div></div>
+          <button id="diff-next" class="arrow" aria-label="Harder">&#9654;</button>
+        </div>
+        </div>
+        <div class="garage">
+          <div class="garage-head">
+            <button id="car-prev" class="arrow" aria-label="Previous car">&#9664;</button>
+            <div class="car-title"><div id="car-name">OPUS HYPERCAR</div><div id="car-count" class="label">1 / 7</div></div>
+            <button id="car-next" class="arrow" aria-label="Next car">&#9654;</button>
+          </div>
+          <div id="car-stats"></div>
+          <div id="paints"></div>
+        </div>
+        <div class="quality-pick">
+          <span class="label">QUALITY</span>
+          <button data-q="low" class="chip">LOW</button>
+          <button data-q="medium" class="chip">MED</button>
+          <button data-q="high" class="chip">HIGH</button>
+        </div>
+        <div class="quality-pick cam-row"><span class="label">CAMERA</span><span id="cam-pick"></span></div>
+        <button id="btn-start" class="cta">DRIVE</button>
+        <div class="controls">
+          <div><b>W / ↑</b> accelerate</div><div><b>S / ↓</b> brake</div>
+          <div><b>A D / ← →</b> steer (← → pick car here)</div><div><b>SHIFT</b> nitro</div>
+          <div><b>C / V</b> camera</div><div><b>M</b> mute</div>
+          <div><b>Q</b> quality</div><div><b>[ ] / 1-4</b> map</div>
+          <div><b>TAB</b> mode + difficulty</div><div><b>D</b> difficulty</div>
+        </div>
+        <div class="pad-hint">
+          <div><b>R2</b> gas</div><div><b>L2</b> brake</div>
+          <div><b>L-STICK / D-PAD</b> steer</div><div><b>&#10005; / R1</b> nitro</div>
+          <div><b>&#9651;</b> camera</div><div><b>OPTIONS</b> pause</div>
+          <div><b>&#9664; &#9654;</b> pick car</div><div><b>&#9650; &#9660;</b> paint</div>
+          <div><b>L1 / R1</b> pick map</div><div><b>&#10005;</b> drive</div>
+          <div><b>&#9651;</b> mode + difficulty (menu)</div>
+          <div><b>&#9633;</b> quality</div><div><b>TOUCHPAD</b> mute</div>
+        </div>
+        <div class="menu-row"><button id="btn-fs-menu" class="chip">FULLSCREEN (F)</button></div>
+        <div id="loading" class="small">Loading sunset…</div>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <div class="panel">
+        <div id="go-title" class="wrecked">WRECKED</div>
+        <div id="go-score-label" class="go-score-label label">SCORE</div>
+        <div id="go-score">0</div>
+        <div id="go-best-row"><span id="go-best-label" class="label">BEST</span> <span id="go-best">0</span><span id="go-newbest">NEW BEST!</span></div>
+        <div class="go-stats">
+          <div><span id="go-dist-label" class="label">DISTANCE</span><span id="go-dist">0</span></div>
+          <div><span class="label">NEAR MISSES</span><span id="go-nm">0</span></div>
+          <div><span class="label">BEST COMBO</span><span id="go-combo">0</span></div>
+          <div><span class="label">TOP SPEED</span><span id="go-top">0</span></div>
+        </div>
+        <button id="btn-restart" class="cta">RESTART</button>
+        <div><button id="btn-garage" class="chip garage-btn">CHANGE CAR</button></div>
+        <div class="small">Press <b>Enter</b> / <b>R</b> / <b>&#10005;</b> to restart, <b>G</b> / <b>&#9675;</b> for the garage</div>
+      </div>
+    </div>
+
+  </body>
+</html>
